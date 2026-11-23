@@ -131,6 +131,8 @@ Important details:
   exactly the same value.
 - Set `oidc_client_id` and `oidc_client_secret` to the OIDC application's
   credentials.
+- Set `resend_api_key` and `resend_from_email` for Notifier. The in-cluster Notifier URL is
+  `http://governify-notifier:5809`.
 - Keep `secrets.yaml` private. It is ignored by Git; use a secret manager or
   sealed-secret workflow if your deployment process requires GitOps.
 
@@ -209,7 +211,7 @@ The checked-in Argo CD `Application` tracks the `main` branch and uses
 Kubernetes cluster, change `spec.source.path` in `argocd/governify-next.yaml`
 to `platform/kubernetes` before applying it.
 
-The checked-in `ImageUpdater` tracks the ten Governify service images and the
+The checked-in `ImageUpdater` tracks the Governify service images and the
 Reporter-owned Grafana image, all using the `develop` tag. It uses the `digest` strategy so a new image pushed to the
 same mutable tag causes Argo CD to deploy the new image digest without requiring
 manual Kubernetes YAML edits for each commit.
