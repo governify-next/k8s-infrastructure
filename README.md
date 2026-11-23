@@ -83,6 +83,7 @@ The checked-in configuration uses these hostnames:
 | Fetcher | `https://fetcher.k8s.next.governify.io` |
 | Reporter | `https://reporter.k8s.next.governify.io` |
 | Director | `https://director.k8s.next.governify.io` |
+| Notifier | `https://notifier.k8s.next.governify.io` |
 | Join (backend) | `https://join-backend.k8s.next.governify.io` |
 | Join | `https://join.k8s.next.governify.io` |
 | Grafana | `https://grafana.k8s.next.governify.io` |
