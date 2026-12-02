@@ -22,6 +22,8 @@ spec:
           env:
             - {name: AUTHENTICATOR_SERVICE_URL, value: "http://governify-authenticator:5800"}
             - {name: NOTIFIER_SERVICE_URL, value: "http://governify-notifier:5809"}
+            - {name: PASSWORD_RESET_CODE_LIFETIME_MS, value: "600000"}
+            - {name: MAX_PASSWORD_RESET_ATTEMPTS, value: "5"}
             - {name: NODE_ENV, value: production}
             - {name: GOV_LOG_LEVEL, value: INFO}
             - {name: PORT, value: "5800"}
