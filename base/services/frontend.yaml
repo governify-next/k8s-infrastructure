@@ -27,6 +27,10 @@ spec:
             - {name: SCOPE_SERVICE_URL, value: "http://governify-scope-manager:5801"}
             - {name: REGISTRY_SERVICE_URL, value: "http://governify-registry:5802"}
             - {name: REPORTER_SERVICE_URL, value: "http://governify-reporter:5805"}
+            - {name: INFLUX_URL, value: "http://governify-influxdb3:8181"}
+            - name: INFLUX_TOKEN
+              valueFrom: {secretKeyRef: {name: governify-secrets, key: influx_token}}
+            - {name: INFLUX_DATABASE, value: governify-next}
             - {name: AUTH_ACCESS_COOKIE_NAME, value: governify_next_access_token}
             - {name: AUTH_REFRESH_COOKIE_NAME, value: governify_next_refresh_token}
             - {name: ACCESS_TOKEN_MAX_AGE, value: "900"}

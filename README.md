@@ -40,16 +40,18 @@ with a 50 GiB persistent volume. Registry connects to
 `governify-kafka-bootstrap:9092` and publishes to `governify.states.v1`.
 Events are retained indefinitely; expand storage before the volume fills.
 
-Argo CD installs Strimzi and Kafka automatically. For direct `kubectl`
-deployments, bootstrap the operator before applying either overlay:
+Argo CD manages shared CRDs through `argocd/strimzi-crds.yaml`; each installation
+has its own operator, RBAC, broker and storage. For direct `kubectl` deployments,
+install the CRDs and operator before applying either overlay:
 
 ```sh
-kubectl apply -f base/core.yaml
-kubectl apply -k base/strimzi
+kubectl apply --server-side -k crds/strimzi
 kubectl wait --for=condition=Established --timeout=120s \
   crd/kafkas.kafka.strimzi.io \
   crd/kafkanodepools.kafka.strimzi.io \
   crd/kafkatopics.kafka.strimzi.io
+kubectl apply -f base/core.yaml
+kubectl apply -k base/strimzi
 ```
 
 Check the deployed Kafka resources and storage:
@@ -81,6 +83,7 @@ The checked-in configuration uses these hostnames:
 | Fetcher | `https://fetcher.k8s.next.governify.io` |
 | Reporter | `https://reporter.k8s.next.governify.io` |
 | Director | `https://director.k8s.next.governify.io` |
+| Notifier | `https://notifier.k8s.next.governify.io` |
 | Join (backend) | `https://join-backend.k8s.next.governify.io` |
 | Join | `https://join.k8s.next.governify.io` |
 | Grafana | `https://grafana.k8s.next.governify.io` |
@@ -129,6 +132,8 @@ Important details:
   exactly the same value.
 - Set `oidc_client_id` and `oidc_client_secret` to the OIDC application's
   credentials.
+- Set `resend_api_key` and `resend_from_email` for Notifier. The in-cluster Notifier URL is
+  `http://governify-notifier:5809`.
 - Keep `secrets.yaml` private. It is ignored by Git; use a secret manager or
   sealed-secret workflow if your deployment process requires GitOps.
 
@@ -195,7 +200,8 @@ kubectl apply -f base/core.yaml
 kubectl apply -f secrets.yaml
 ```
 
-Then apply the Argo CD bootstrap resources from this repository:
+Apply `argocd/strimzi-crds.yaml` once per cluster and wait for the CRDs listed
+above to be Established. Then apply the Argo CD bootstrap resources:
 
 ```sh
 kubectl apply -k argocd
@@ -206,7 +212,7 @@ The checked-in Argo CD `Application` tracks the `main` branch and uses
 Kubernetes cluster, change `spec.source.path` in `argocd/governify-next.yaml`
 to `platform/kubernetes` before applying it.
 
-The checked-in `ImageUpdater` tracks the ten Governify service images and the
+The checked-in `ImageUpdater` tracks the Governify service images and the
 Reporter-owned Grafana image, all using the `develop` tag. It uses the `digest` strategy so a new image pushed to the
 same mutable tag causes Argo CD to deploy the new image digest without requiring
 manual Kubernetes YAML edits for each commit.

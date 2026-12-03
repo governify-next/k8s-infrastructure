@@ -21,14 +21,20 @@ spec:
             - {name: http, containerPort: 5800}
           env:
             - {name: AUTHENTICATOR_SERVICE_URL, value: "http://governify-authenticator:5800"}
+            - {name: NOTIFIER_SERVICE_URL, value: "http://governify-notifier:5809"}
+            - {name: PASSWORD_RESET_CODE_LIFETIME_MS, value: "600000"}
+            - {name: MAX_PASSWORD_RESET_ATTEMPTS, value: "5"}
             - {name: NODE_ENV, value: production}
             - {name: GOV_LOG_LEVEL, value: INFO}
             - {name: PORT, value: "5800"}
             - {name: GOV_SERVICE_NAME, value: authenticator}
             - {name: MONGO_URI, value: "mongodb://governify-mongo:27017/governify"}
+            - {name: BOOTSTRAP_OVERWRITE_EXISTING, value: "false"}
             - {name: DEFAULT_SUPERADMIN_USERNAME, value: admin}
             - name: DEFAULT_SUPERADMIN_PASSWORD
               valueFrom: {secretKeyRef: {name: governify-secrets, key: authenticator_admin_password}}
+            - name: AUTHENTICATOR_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: governify-secrets, key: authenticator_client_secret}}
             - name: SCOPE_MANAGER_CLIENT_SECRET
               valueFrom: {secretKeyRef: {name: governify-secrets, key: scope_manager_client_secret}}
             - name: REGISTRY_CLIENT_SECRET
