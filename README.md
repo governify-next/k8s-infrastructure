@@ -70,7 +70,7 @@ running the following command:
 curl -sfL https://get.k3s.io | sh -
 ```
 
-## 2. Configure public hostnames and OIDC
+## 2. Configure public hostnames, OIDC, and GitHub sign-in
 
 The checked-in configuration uses these hostnames:
 
@@ -94,6 +94,7 @@ controller entrypoint. If using another domain, replace the host rules in
 `base/ingress.yaml` and update these related public URLs before deployment:
 
 - `OIDC_REDIRECT_URI` in `base/services/scope-manager.yaml`
+- `GITHUB_OAUTH_REDIRECT_URI` in `base/services/authenticator.yaml`
 - `GOVERNIFY_FRONTEND_URL` in `base/services/join-frontend.yaml`
 - `GRAFANA_PUBLIC_URL` in `base/services/reporter.yaml`
 - `GF_SERVER_ROOT_URL` in `base/infra/grafana.yaml`
@@ -108,6 +109,8 @@ kubectl -n governify-next get secret governify-headlamp-admin-token -o jsonpath=
 
 Register the resulting Scope Manager redirect URI with the OIDC provider. The
 current manifest uses Google as its issuer (`https://accounts.google.com`).
+
+Register `https://join.k8s.next.governify.io/api/auth/github/callback` as the callback for the staging GitHub OAuth app used by Join sign-in.
 
 ## 3. Create the runtime secrets
 
@@ -132,6 +135,7 @@ Important details:
   exactly the same value.
 - Set `oidc_client_id` and `oidc_client_secret` to the OIDC application's
   credentials.
+- Set `github_oauth_client_id` and `github_oauth_client_secret` to the staging GitHub OAuth app credentials.
 - Set `resend_api_key` and `resend_from_email` for Notifier. The in-cluster Notifier URL is
   `http://governify-notifier:5809`.
 - Keep `secrets.yaml` private. It is ignored by Git; use a secret manager or
