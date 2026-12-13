@@ -64,6 +64,11 @@ spec:
               valueFrom: {secretKeyRef: {name: governify-secrets, key: oidc_client_secret}}
             - {name: OIDC_REDIRECT_URI, value: "https://authenticator.k8s.next.governify.io/api/v1/users/oidc/callback"}
             - {name: OIDC_SCOPE, value: "openid email profile"}
+            - name: GITHUB_OAUTH_CLIENT_ID
+              valueFrom: {secretKeyRef: {name: governify-secrets, key: github_oauth_client_id, optional: true}}
+            - name: GITHUB_OAUTH_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: governify-secrets, key: github_oauth_client_secret, optional: true}}
+            - {name: GITHUB_OAUTH_REDIRECT_URI, value: "https://join.k8s.next.governify.io/api/auth/github/callback"}
             # OAS telemetry: each service can override its own exporters and retention.
             - {name: OTEL_SERVICE_NAME, value: authenticator}
             - name: OTEL_RESOURCE_ATTRIBUTES
