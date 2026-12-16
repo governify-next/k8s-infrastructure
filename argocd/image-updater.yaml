@@ -8,6 +8,7 @@ spec:
     method: argocd
   commonUpdateSettings:
     updateStrategy: digest
+    pullSecret: pullsecret:argocd/governify-dockerhub-pull
   applicationRefs:
     - namePattern: governify-next
       images:

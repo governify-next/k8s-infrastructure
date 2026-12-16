@@ -195,6 +195,15 @@ installation watches its own namespace, which is where the `Application` and
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj-labs/argocd-image-updater/stable/config/install.yaml
 ```
 
+In your Git-ignored `secrets.yaml`, enable the Docker Hub Secret shown in
+[secrets.example.yaml](secrets.example.yaml). Uncomment the example and set `auth`
+to the base64 encoding of `username:token` using a pull-only Docker Hub token.
+Applying `secrets.yaml` provisions `argocd/governify-dockerhub-pull` for Image Updater.
+
+The bootstrap sets the Image Updater polling interval to five minutes. On an
+existing installation, restart the Image Updater controller after applying the
+interval so it reads the new value.
+
 Create the runtime secrets before the first sync. This keeps secret material
 out of Git while allowing Argo CD to install Strimzi and manage the rest of the
 deployment automatically.
@@ -209,6 +218,7 @@ above to be Established. Then apply the Argo CD bootstrap resources:
 
 ```sh
 kubectl apply -k argocd
+kubectl -n argocd rollout restart deployment/argocd-image-updater-controller
 ```
 
 The checked-in Argo CD `Application` tracks the `main` branch and uses
